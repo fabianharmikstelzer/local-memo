@@ -1,0 +1,25 @@
+{
+  "name": "local-memo",
+  "version": "1.0.0",
+  "description": "Local-only MCP server for saving and restoring conversation context across agents. No cloud, no accounts, just files on disk.",
+  "type": "module",
+  "bin": "dist/index.js",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "dev": "tsx index.ts",
+    "prepublishOnly": "npm run build"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.0",
+    "nanoid": "^5.1.6",
+    "zod": "^3.24.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.7.0",
+    "tsx": "^4.21.0"
+  }
+}
