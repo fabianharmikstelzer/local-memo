@@ -4,7 +4,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
 import { nanoid } from "nanoid";
-import { readFileSync, writeFileSync, mkdirSync, readdirSync, unlinkSync, statSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, unlinkSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { homedir } from "node:os";
 
@@ -22,6 +22,22 @@ const MEMO_DIR = getArg("dir", join(homedir(), ".local-memo"));
 
 const memosDir = join(MEMO_DIR, "memos");
 mkdirSync(memosDir, { recursive: true });
+
+// --- ID helpers ---
+
+function slugify(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 40);
+}
+
+function makeId(goal: string): string {
+  const slug = slugify(goal);
+  const suffix = nanoid(6);
+  return slug ? `${slug}-${suffix}` : suffix;
+}
 
 // --- Storage helpers ---
 
@@ -153,7 +169,7 @@ const server = new McpServer({
 server.tool(
   "memo_get",
   "Retrieve a previously saved conversation context by its ID.",
-  { id: z.string().describe("The memo ID (e.g. 4tJ630XqhCV5gQelx98pu)") },
+  { id: z.string().describe("The memo ID (e.g. build-local-memo-server-x7qK9a)") },
   async ({ id }) => {
     const memo = readMemo(id);
 
@@ -182,7 +198,7 @@ server.tool(
     context: z.string().optional().describe("Any other important context"),
   },
   async (input) => {
-    const id = nanoid();
+    const id = makeId(input.goal);
     const now = new Date();
     const expiresAt = new Date(now.getTime() + TTL_MINS * 60 * 1000);
 
